@@ -30,15 +30,15 @@ Uma meta termina numa **data** (`deadline`) ou num **marco** (`until`), quando v
 
 ### Ritmo (`paceOf`)
 
-Rótulos sempre neutros: **no ritmo**, **adiantado**, **um pouco atrás**, **concluída**.
+Ajustes → "Esconder ritmo" (`settings.hidePace`) esconde os rótulos, o cartão Ritmo e o "Para ficar no ritmo"; só "concluída" continua. Rótulos sempre neutros: **no ritmo**, **adiantado**, **um pouco atrás**, **concluída**.
 
 - **Frequência** (`frequencyPace`): olha os últimos períodos completos (4 semanas, 3 meses, 2 bimestres ou trimestres, 1 ano).
   - Média ≥ máximo: adiantado.
   - Combinado cumprido em ≥ 75% dos períodos **ou** média ≥ 90% do mínimo: no ritmo. (Antes só valia a primeira regra, e uma média igual ao combinado podia aparecer como "um pouco atrás".)
   - Senão: um pouco atrás.
   - O primeiro período, se a meta começou no meio dele, cobra só a parte proporcional e só entra na média se a meta valeu pelo menos metade dele.
-  - O período atual só conta a favor: entra quando já chegou ao mínimo.
-  - Sem período completo ainda: a primeira semana é sempre "no ritmo"; nos períodos longos, compara com o esperado até hoje.
+  - O período atual também conta, dia a dia: o esperado até ontem segue a **agenda da meta** (os dias da repetição; ex.: ter/qui/sáb espera 1 de 3 depois de terça) ou, sem repetição, o calendário. Abaixo disso, fica "um pouco atrás" até repor (horas têm 10% de folga; dispensas descontam). Já ter cumprido o mínimo do período deixa "no ritmo".
+  - Sem período completo ainda: vale só a conta do período atual.
   - Tarefas **dispensadas** reduzem o combinado daquele período (contando vezes).
 - **Demais tipos:** compara o progresso com o tempo passado até o prazo.
   - Na primeira semana da meta: sempre no ritmo.

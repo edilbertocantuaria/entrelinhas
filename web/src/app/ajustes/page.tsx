@@ -138,6 +138,9 @@ export default function SettingsPage() {
           <Row title="Esconder sequências" hint="Sem contagem de dias seguidos.">
             <Switch label="Esconder sequências" checked={settings.hideStreaks} onChange={hideStreaks => set({ hideStreaks })} />
           </Row>
+          <Row title="Esconder ritmo" hint="Sem “no ritmo” nem “um pouco atrás”. Metas concluídas continuam aparecendo.">
+            <Switch label="Esconder o ritmo das metas" checked={!!settings.hidePace} onChange={hidePace => set({ hidePace })} />
+          </Row>
           <Row title="Esconder porcentagens" hint="As barras continuam, sem os números.">
             <Switch label="Esconder porcentagens de conclusão" checked={settings.hidePercent} onChange={hidePercent => set({ hidePercent })} />
           </Row>

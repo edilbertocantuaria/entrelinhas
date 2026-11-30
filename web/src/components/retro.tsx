@@ -34,6 +34,7 @@ export function useRetroCards(year: number): RetroCard[] | null {
   const goals = useStore(state => state.goals)
   const logs = useStore(state => state.logs)
   const tasks = useStore(state => state.tasks)
+  const rules = useStore(state => state.rules)
   const journal = useStore(state => state.journal)
   const areas = useStore(state => state.areas)
   const startedAt = useStore(state => state.startedAt)
@@ -50,7 +51,7 @@ export function useRetroCards(year: number): RetroCard[] | null {
         goal,
         ratio: stats.advanced.find(item => item.goal.id === goal.id)?.ratio ?? 0,
         progress: progressOf(goal, logs, end, goals),
-        pace: paceOf(goal, logs, tasks, end, goals),
+        pace: paceOf(goal, logs, tasks, end, goals, rules),
       }))
       .sort((a, b) => b.ratio - a.ratio)
     const byMonth = new Map<string, number[]>()
@@ -60,7 +61,7 @@ export function useRetroCards(year: number): RetroCard[] | null {
       mood: values.reduce((sum, value) => sum + value, 0) / values.length,
     }))
     return { start, end, stats, first: dates[0] ?? start, yearGoals, ranked, moods }
-  }, [year, today, goals, logs, tasks, journal])
+  }, [year, today, goals, logs, tasks, journal, rules])
 
   if (!retro) return null
 

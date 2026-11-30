@@ -1,7 +1,8 @@
 import { differenceInCalendarMonths, parseISO } from 'date-fns'
 import { brl, cap, daysBetween, fmt, minutesLabel, mondayOf, num, num1, plural, shift } from '@/shared/format'
 import { PERIOD, periodEnd, periodLength, periodStart, previousPeriod } from '@/domain/periods'
-import type { FrequencyPeriod, Goal, JournalEntry, LogEntry, Metric, MetricType, Settings, Task } from '@/domain/types'
+import { occursOn } from '@/domain/schedule'
+import type { FrequencyPeriod, Goal, JournalEntry, LogEntry, Metric, MetricType, RecurringTask, Settings, Task } from '@/domain/types'
 
 export const METRIC_LABEL: Record<MetricType, { name: string; hint: string }> = {
   frequency: { name: 'Frequência', hint: 'Vezes ou horas por semana, mês, bimestre, trimestre ou ano. Ex.: academia 3 a 4x por semana.' },
@@ -337,8 +338,9 @@ function frequencyPace(
   logs: LogEntry[],
   dismissed: Task[],
   today: string,
+  rule?: RecurringTask,
 ): { status: PaceStatus; explanation: string; catchUp?: string } {
-  const results = freqAxes(m).map(axis => axisPace(goal, freqPeriod(m), axis, logs, dismissed, today))
+  const results = freqAxes(m).map(axis => axisPace(goal, freqPeriod(m), axis, logs, dismissed, today, rule))
   // dias e horas (total): atrás se qualquer conta estiver atrás; adiantado só se as duas estiverem
   const statuses = results.map(result => result.status)
   const status: PaceStatus = statuses.includes('behind') ? 'behind' : statuses.every(item => item === 'ahead') ? 'ahead' : 'ontrack'
@@ -353,15 +355,58 @@ function frequencyPace(
   }
 }
 
+/**
+ * Quanto do combinado do período atual já deveria estar feito antes de hoje (hoje ainda está em curso).
+ * Segue a agenda da meta quando há uma repetição: se a tarefa é ter/qui/sáb, depois de terça
+ * espera-se 1 de 3. Sem repetição, segue o calendário. Se a meta começou no meio do período,
+ * cobra só a parte proporcional.
+ */
+function expectedSoFar(axis: Axis, period: FrequencyPeriod, goalStart: string, today: string, rule?: RecurringTask) {
+  const start = periodStart(today, period)
+  const end = periodEnd(start, period)
+  const from = start < goalStart ? goalStart : start
+  const days: string[] = []
+  for (let day = from; day <= end; day = shift(day, 1)) days.push(day)
+  const planned = rule ? days.filter(day => !rule.skipped.includes(day) && occursOn(rule.repeat, day)) : []
+  const basis = planned.length ? planned : days
+  const target = axis.min * (days.length / periodLength(start, period))
+  const passed = basis.filter(day => day < today).length
+  return { expected: basis.length ? (target * passed) / basis.length : 0, byPlan: planned.length > 0 }
+}
+
 /** O ritmo de uma conta (dias ou horas) da meta de frequência. */
-function axisPace(goal: Goal, period: FrequencyPeriod, axis: Axis, logs: LogEntry[], dismissed: Task[], today: string): AxisResult {
+function axisPace(goal: Goal, period: FrequencyPeriod, axis: Axis, logs: LogEntry[], dismissed: Task[], today: string, rule?: RecurringTask): AxisResult {
   const info = PERIOD[period]
   const { unit } = axis
+  const hours = unit === 'horas'
   const show = (value: number) => num1(value)
   const range = `${between(axis.min, axis.max)} ${unit}`
   const current = periodStart(today, period)
   const nowFrom = current < goal.startDate ? goal.startDate : current
   const nowAmount = axis.amount(logs, nowFrom, today)
+
+  // o período atual também conta: faltar um dia da agenda já deixa "um pouco atrás", até repor
+  const { expected: rawExpected, byPlan } = expectedSoFar(axis, period, goal.startDate, today, rule)
+  const skippedNow = axis.dismissals ? dismissed.filter(task => inRange(task.date, nowFrom, today) && task.date < today).length : 0
+  const expected = Math.max(0, hours ? rawExpected : Math.floor(rawExpected + 1e-9) - skippedNow)
+  // horas: 10% de folga (3h50 num dia de 4h ainda está no ritmo)
+  const currentBehind = today >= goal.startDate && expected > 0 && (hours ? nowAmount < expected * 0.9 - 1e-9 : nowAmount < expected - 1e-9)
+  const currentMet = nowAmount >= axis.min
+  const gap = Math.max(0, expected - nowAmount)
+  const gapText = hours ? minutesLabel(Math.max(5, Math.ceil((gap * 60) / 5) * 5)) : countOf(Math.ceil(gap - 1e-9), unit)
+  const nowText = currentMet
+    ? `${cap(info.current)} você já chegou ao mínimo.`
+    : currentBehind
+      ? `${cap(info.current)}: ${countOf(nowAmount, unit)} até agora; ${byPlan ? 'pela agenda' : 'pelo calendário'}, o esperado até ontem era ${show(Math.round(expected * 10) / 10)}.`
+      : `${cap(info.current)}: ${countOf(nowAmount, unit)} até agora.`
+  const catchUpFor = (min: number): CatchUp | undefined => {
+    const next = frequencyCatchUp({ ...axis, min }, period, logs, nowFrom, today)
+    if (!currentBehind || !next) return next
+    // diz o que ficou para trás antes do próximo passo
+    const one = hours ? gap <= 1 : Math.ceil(gap - 1e-9) === 1
+    const lead = `${one ? 'Ficou' : 'Ficaram'} para trás ${gapText} ${info.current}.`
+    return 'sentence' in next ? { sentence: `${lead} ${next.sentence}` } : { sentence: `${lead} ${cap(next.action)} ${next.when}.` }
+  }
 
   const samples: { amount: number; required: number; share: number; skipped: number }[] = []
   for (let start = previousPeriod(current, period), i = 0; i < info.lookback; start = previousPeriod(start, period), i++) {
@@ -375,38 +420,32 @@ function axisPace(goal: Goal, period: FrequencyPeriod, axis: Axis, logs: LogEntr
 
   if (!samples.length) {
     const end = periodEnd(current, period)
-    const elapsed = (daysBetween(nowFrom, today) + 1) / (daysBetween(nowFrom, end) + 1)
     const share = (daysBetween(nowFrom, end) + 1) / periodLength(current, period)
-    const expected = axis.min * share * elapsed
-    // semana: a primeira é sempre de adaptação; nos períodos longos, compara com o esperado até hoje
-    const status: PaceStatus =
-      nowAmount >= axis.max * share
-        ? 'ahead'
-        : period === 'week' || elapsed < 0.25 || nowAmount >= expected * 0.8 || nowAmount >= axis.min * share
-          ? 'ontrack'
-          : 'behind'
-    const sofar =
-      period === 'week' ? '' : ` Até agora: ${show(nowAmount)} ${unit}; o esperado para este ponto é cerca de ${show(Math.ceil(expected * 10) / 10)}.`
+    const status: PaceStatus = nowAmount >= axis.max * share ? 'ahead' : currentBehind ? 'behind' : 'ontrack'
     return {
       status,
-      explanation: `${info.first} da meta. O combinado é de ${range} ${info.per}.${sofar}`,
-      catchUp: status === 'behind' ? frequencyCatchUp({ ...axis, min: axis.min * share }, period, logs, nowFrom, today) : undefined,
+      explanation: `${info.first} da meta. O combinado é de ${range} ${info.per}. ${nowText}`,
+      catchUp: status === 'behind' ? catchUpFor(axis.min * share) : undefined,
     }
   }
 
   // cumprir o mínimo no período atual já coloca a meta no ritmo (é o que o "para voltar ao ritmo" pede)
-  const currentMet = nowAmount >= axis.min
   const judged = currentMet ? [...samples, { amount: nowAmount, required: axis.min, share: 1, skipped: 0 }] : samples
   const met = judged.filter(sample => sample.amount >= sample.required - 1e-9).length
   // a média usa só os períodos em que a meta valeu pelo menos metade do tempo, ajustados ao período inteiro
   const full = samples.filter(sample => sample.share >= 0.5)
   const average = full.length ? full.reduce((sum, sample) => sum + sample.amount / sample.share, 0) / full.length : undefined
-  const status: PaceStatus =
-    average !== undefined && average >= axis.max
+  const status: PaceStatus = currentMet
+    ? average !== undefined && average >= axis.max
       ? 'ahead'
-      : currentMet || met / judged.length >= 0.75 || (average !== undefined && average >= axis.min * 0.9)
-        ? 'ontrack'
-        : 'behind'
+      : 'ontrack'
+    : currentBehind
+      ? 'behind'
+      : average !== undefined && average >= axis.max
+        ? 'ahead'
+        : met / judged.length >= 0.75 || (average !== undefined && average >= axis.min * 0.9)
+          ? 'ontrack'
+          : 'behind'
 
   const skipped = samples.reduce((sum, sample) => sum + sample.skipped, 0)
   const parts = [
@@ -415,12 +454,12 @@ function axisPace(goal: Goal, period: FrequencyPeriod, axis: Axis, logs: LogEntr
       : `${info.last(samples.length)}: ${show(samples[0].amount)} ${unit}, num período que a meta pegou só em parte.`,
     `O combinado é de ${range}.`,
     skipped ? `${skipped} ${plural(skipped, 'dispensa não entra', 'dispensas não entram')} na conta.` : '',
-    currentMet ? `${cap(info.current)} você já chegou ao mínimo.` : `${cap(info.current)}: ${show(nowAmount)} ${unit} até agora.`,
+    nowText,
   ]
   return {
     status,
     explanation: parts.filter(Boolean).join(' '),
-    catchUp: status === 'behind' ? frequencyCatchUp(axis, period, logs, nowFrom, today) : undefined,
+    catchUp: status === 'behind' ? catchUpFor(axis.min) : undefined,
   }
 }
 
@@ -429,7 +468,7 @@ function axisPace(goal: Goal, period: FrequencyPeriod, axis: Axis, logs: LogEntr
  * Metas com marco: encerram quando ele acontece; sem data estimada, o ritmo de quem
  * não é de frequência não tem relógio para comparar.
  */
-export function paceOf(goal: Goal, allLogs: LogEntry[], tasks: Task[], today: string, goals: Goal[]): Pace {
+export function paceOf(goal: Goal, allLogs: LogEntry[], tasks: Task[], today: string, goals: Goal[], rules: RecurringTask[] = []): Pace {
   // o marco é tratado logo abaixo; a conta do ritmo usa só a medida
   const progress = metricProgress(goal, allLogs, today)
   const logs = logsOf(allLogs, goal.id)
@@ -465,7 +504,14 @@ export function paceOf(goal: Goal, allLogs: LogEntry[], tasks: Task[], today: st
 
   switch (m.type) {
     case 'frequency': {
-      const { status, explanation, catchUp } = frequencyPace(goal, m, logs, dismissed, today)
+      const { status, explanation, catchUp } = frequencyPace(
+        goal,
+        m,
+        logs,
+        dismissed,
+        today,
+        rules.find(rule => rule.goalId === goal.id),
+      )
       return make(status, explanation, catchUp)
     }
     case 'sum': {

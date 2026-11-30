@@ -37,6 +37,8 @@ export default function GoalDetailPage() {
   const logs = useStore(state => state.logs)
   const tasks = useStore(state => state.tasks)
   const hideStreaks = useStore(state => state.settings.hideStreaks)
+  // "Esconder ritmo" em Ajustes: sem o cartão Ritmo nem o "Para ficar no ritmo"
+  const hidePace = useStore(state => !!state.settings.hidePace)
   const addLog = useStore(state => state.addLog)
   const removeLog = useStore(state => state.removeLog)
   const updateGoal = useStore(state => state.updateGoal)
@@ -59,7 +61,7 @@ export default function GoalDetailPage() {
 
   const m = goal.metric
   const progress = progressOf(goal, logs, today, goals)
-  const pace = paceOf(goal, logs, tasks, today, goals)
+  const pace = paceOf(goal, logs, tasks, today, goals, rule ? [rule] : [])
   const until = goal.until
   const reached = marcoReachedOn(goal, goals, logs)
   const linkedGoal = until?.type === 'goal' ? goals.find(item => item.id === until.goalId) : undefined
@@ -212,21 +214,23 @@ export default function GoalDetailPage() {
           </div>
         </section>
 
-        <section className="card p-4" aria-labelledby="ritmo">
-          <h3 id="ritmo" className="text-[13px] text-muted">
-            Ritmo
-          </h3>
-          <p className="mt-1 text-[14px]">{pace.explanation}</p>
-          {pace.catchUp && (
-            <div className="mt-3 flex items-start gap-2.5 rounded-ctl bg-alert-soft p-3">
-              <Target size={18} strokeWidth={1.75} aria-hidden className="mt-0.5 shrink-0 text-alert" />
-              <p className="text-[14px]">
-                <span className="block text-[12px] font-medium text-alert">Para ficar no ritmo</span>
-                {pace.catchUp}
-              </p>
-            </div>
-          )}
-        </section>
+        {!hidePace && (
+          <section className="card p-4" aria-labelledby="ritmo">
+            <h3 id="ritmo" className="text-[13px] text-muted">
+              Ritmo
+            </h3>
+            <p className="mt-1 text-[14px]">{pace.explanation}</p>
+            {pace.catchUp && (
+              <div className="mt-3 flex items-start gap-2.5 rounded-ctl bg-alert-soft p-3">
+                <Target size={18} strokeWidth={1.75} aria-hidden className="mt-0.5 shrink-0 text-alert" />
+                <p className="text-[14px]">
+                  <span className="block text-[12px] font-medium text-alert">Para ficar no ritmo</span>
+                  {pace.catchUp}
+                </p>
+              </div>
+            )}
+          </section>
+        )}
 
         {m.type === 'milestones' ? (
           <section className="card p-2" aria-labelledby="etapas">

@@ -35,6 +35,7 @@ export const DEFAULT_SETTINGS: Settings = {
   onlyOnDay: false,
   hideStreaks: false,
   hidePercent: false,
+  hidePace: false,
   quietFrom: '22:00',
   quietTo: '07:00',
   rollover: '04:00',

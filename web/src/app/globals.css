@@ -340,8 +340,14 @@
   /* a Esther pisca de vez em quando */
   .esther-blink {
     transform-box: view-box;
-    transform-origin: 20px 17.8px;
+    transform-origin: 20px 18px;
     animation: esther-blink 5s ease-in-out infinite;
+  }
+  /* a gema-estrela na testa da Esther pulsa devagar */
+  .esther-gem {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: esther-gem 3.2s ease-in-out infinite;
   }
   /* a arte entra subindo de leve ao aparecer na tela */
   .ill-enter {
@@ -464,6 +470,17 @@
   }
   100% {
     stroke-dashoffset: -1;
+  }
+}
+@keyframes esther-gem {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
   }
 }
 @keyframes esther-blink {

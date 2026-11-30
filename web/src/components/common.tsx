@@ -53,8 +53,13 @@ export function GoalChip({ goalId, className }: { goalId: string; className?: st
 
 // ---------- Ritmo ----------
 
-/** Concluída em verde, "um pouco atrás" em vermelho; no ritmo e adiantado no tom da marca. */
+/**
+ * Concluída em verde, "um pouco atrás" em vermelho; no ritmo e adiantado no tom da marca.
+ * Com "Esconder ritmo" (Ajustes), só o "concluída" aparece.
+ */
 export function PacePill({ status }: { status: PaceStatus }) {
+  const hidePace = useStore(state => !!state.settings.hidePace)
+  if (hidePace && status !== 'done') return null
   return (
     <span
       className={cn(

@@ -206,6 +206,8 @@ export interface Settings {
   onlyOnDay?: boolean
   hideStreaks: boolean
   hidePercent: boolean
+  /** esconde "no ritmo", "adiantado" e "um pouco atrás" (o "concluída" continua) */
+  hidePace?: boolean
   quietFrom: string
   quietTo: string
   rollover: string

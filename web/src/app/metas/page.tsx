@@ -25,7 +25,9 @@ export default function GoalsPage() {
   const goals = useStore(state => state.goals)
   const logs = useStore(state => state.logs)
   const tasks = useStore(state => state.tasks)
+  const rules = useStore(state => state.rules)
   const hideStreaks = useStore(state => state.settings.hideStreaks)
+  const hidePace = useStore(state => !!state.settings.hidePace)
   const [filter, setFilter] = useState('all')
   const [clearing, setClearing] = useState(false)
   const fitWeek = fitnessWeek(
@@ -152,7 +154,7 @@ export default function GoalsPage() {
                 <ul className="flex flex-col gap-3">
                   {items.map(goal => {
                     const progress = progressOf(goal, logs, today, goals)
-                    const pace = paceOf(goal, logs, tasks, today, goals)
+                    const pace = paceOf(goal, logs, tasks, today, goals, rules)
                     const streak = goal.metric.type === 'days' && !hideStreaks ? streakOf(goal, logs, today) : 0
                     return (
                       <li key={goal.id}>
@@ -166,7 +168,7 @@ export default function GoalsPage() {
                               <PacePill status={pace.status} />
                               {streak > 1 && <span className="text-[12px] text-muted">{streak} dias seguidos</span>}
                             </div>
-                            {pace.catchUp && <p className="mt-1.5 text-[12px] leading-snug text-muted">{pace.catchUp}</p>}
+                            {pace.catchUp && !hidePace && <p className="mt-1.5 text-[12px] leading-snug text-muted">{pace.catchUp}</p>}
                           </div>
                           <Illustration name={goalArt(goal)} height={48} decorative />
                         </Link>

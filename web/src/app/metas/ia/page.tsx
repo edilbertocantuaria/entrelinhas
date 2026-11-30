@@ -176,7 +176,7 @@ function GoalChat({ goal }: { goal?: Goal }) {
           metaAtual: goal
             ? goalSummary(goal, areas.find(area => area.id === goal.areaId)?.name ?? '', goals, rule, {
                 progress: progressOf(goal, logs, today, goals),
-                pace: paceOf(goal, logs, tasks, today, goals),
+                pace: paceOf(goal, logs, tasks, today, goals, rule ? [rule] : []),
               })
             : undefined,
           proporAgora,
