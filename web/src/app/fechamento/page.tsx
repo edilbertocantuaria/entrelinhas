@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowRight, EyeOff, Moon, X } from 'lucide-react'
+import { ArrowRight, EyeOff, X } from 'lucide-react'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { TopBar } from '@/components/app-shell'
@@ -60,10 +60,9 @@ export default function CloseDayPage() {
     return (
       <div className="flex min-h-full flex-col justify-center">
         <EmptyState
-          illustration="day-closed"
-          icon={Moon}
+          esther="dormindo"
           title="Dia fechado"
-          description="Bom descanso. Amanhã você começa do zero."
+          description="Bom descanso. Amanhã eu te espero com um dia novinho."
           action={
             <Link href="/" className={buttonVariants()}>
               Voltar para Hoje

@@ -9,6 +9,7 @@ import { PACE_LABEL, type PaceStatus } from '@/domain/goals'
 import { useStore } from '@/shared/store'
 import type { Area } from '@/domain/types'
 import { cn } from '@/shared/utils'
+import { EstherSays, type EstherPose } from './esther'
 import { Illustration, useIllustrations, type IllustrationName } from './illustration'
 
 // ---------- Áreas ----------
@@ -79,29 +80,23 @@ export function PacePill({ status }: { status: PaceStatus }) {
 // ---------- Estado vazio ----------
 
 interface EmptyProps {
-  illustration: IllustrationName
-  icon: LucideIcon
+  /** Pose da Esther, que aparece contando o que fazer. */
+  esther: EstherPose
   title: string
   description: string
   action?: ReactNode
   className?: string
 }
 
-/** Ilustração (16px acima do título), título, uma linha de descrição e um botão. */
-export function EmptyState({ illustration, icon: Icon, title, description, action, className }: EmptyProps) {
-  const showArt = useIllustrations('core')
+/** A Esther com um balão (título e uma linha de descrição) e, embaixo, um botão. */
+export function EmptyState({ esther, title, description, action, className }: EmptyProps) {
   return (
-    <div className={cn('flex flex-col items-center px-6 py-8 text-center', className)}>
-      {showArt ? (
-        <Illustration name={illustration} level="core" decorative />
-      ) : (
-        <span aria-hidden className="grid size-14 place-items-center rounded-full bg-primary-soft text-primary">
-          <Icon size={24} strokeWidth={1.75} />
-        </span>
-      )}
-      <h2 className="mt-4 text-[17px] font-medium">{title}</h2>
-      <p className="mt-1 text-muted">{description}</p>
-      {action && <div className="mt-5">{action}</div>}
+    <div className={cn('flex flex-col items-center px-5 py-7', className)}>
+      <EstherSays pose={esther} className="w-full max-w-sm">
+        <h2 className="text-[16px] font-medium">{title}</h2>
+        <p className="mt-0.5 text-muted">{description}</p>
+      </EstherSays>
+      {action && <div className="mt-4">{action}</div>}
     </div>
   )
 }

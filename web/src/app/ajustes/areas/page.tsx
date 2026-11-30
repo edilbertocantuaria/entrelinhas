@@ -1,6 +1,6 @@
 'use client'
 
-import { Archive, ChevronDown, Ellipsis, GripVertical, LayoutGrid, Pencil, Trash2 } from 'lucide-react'
+import { Archive, ChevronDown, Ellipsis, GripVertical, Pencil, Trash2 } from 'lucide-react'
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { AreaEditor } from '@/components/area-editor'
 import { TopBar, useShell } from '@/components/app-shell'
@@ -111,7 +111,7 @@ export default function AreasPage() {
         <p className="text-[13px] text-muted">As metas ficam agrupadas por área. Arraste para mudar a ordem.</p>
 
         {active.length === 0 ? (
-          <EmptyState illustration="areas-empty" icon={LayoutGrid} title="Nenhuma área ativa" description="Crie uma área para agrupar suas metas." />
+          <EmptyState esther="acenando" title="Nenhuma área ativa" description="Crie uma área para agrupar suas metas." />
         ) : (
           <ul className="card mt-4 divide-y-[0.5px] divide-line">
             {rows.map((area, index) => {

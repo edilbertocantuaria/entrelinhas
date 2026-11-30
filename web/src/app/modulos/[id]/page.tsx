@@ -8,6 +8,7 @@ import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Too
 import { Missing, TopBar, useShell } from '@/components/app-shell'
 import { AreaIcon, BackButton, GoalChip } from '@/components/common'
 import { chartMargin, tick, tooltipStyle } from '@/components/goal-visuals'
+import { EstherSays } from '@/components/esther'
 import { Button } from '@/components/ui/button'
 import { Chip, Field, ProgressBar, Switch } from '@/components/ui/controls'
 import { Sheet } from '@/components/ui/sheet'
@@ -125,10 +126,11 @@ function ModuleView({ mod }: { mod: AppModule }) {
         </Button>
 
         {entries.length === 0 ? (
-          <div className="card flex flex-col items-center gap-3 px-6 py-8 text-center">
-            <AreaIcon area={mod} size={56} />
-            <p className="text-[15px] font-medium">Nenhum registro ainda</p>
-            <p className="text-[13px] text-muted">O primeiro registro já começa a desenhar os gráficos daqui.</p>
+          <div className="card px-5 py-6">
+            <EstherSays pose="escrevendo">
+              <p className="font-medium">Nenhum registro ainda</p>
+              <p className="text-muted">O primeiro registro já começa a desenhar os gráficos daqui.</p>
+            </EstherSays>
           </div>
         ) : (
           <>

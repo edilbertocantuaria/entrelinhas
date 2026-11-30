@@ -64,7 +64,7 @@ Componentes compartilhados de tela, em [`common.tsx`](../src/components/common.t
 
 - `AreaIcon`, `AreaChip`, `GoalChip`;
 - `PacePill` (ritmo em tom neutro);
-- `EmptyState` (ilustração, título, uma frase e uma ação);
+- `EmptyState` (a Esther numa pose, com um balão de título e uma frase, e uma ação);
 - `MoodPicker`, `MoodBadge`;
 - `BackButton`, `SectionTitle`;
 - `StarBurst`: estrelinhas ao concluir uma tarefa, menos de 1 segundo.
@@ -111,12 +111,19 @@ Movimento lento e de pouca amplitude, com uma classe CSS por tipo, nas primitiva
 | `ill-bar`, `ill-draw` | barras e linha dos gráficos desenhados |
 | `ill-enter` | a ilustração entra subindo ao aparecer |
 | `esther-blink` | a coruja da Esther pisca |
+| `esther-gem`, `esther-float`, `esther-zz` | a gema da testa pulsa, a Esther inteira flutua sobre o galho, os "z" do sono sobem |
 
 Com `prefers-reduced-motion: reduce`, toda animação e transição é desligada (regra global no fim de `globals.css`). As amplitudes estão em unidades do desenho: como a arte aparece reduzida (44 a 220 px), movimentos pequenos demais somem.
 
 ## Esther
 
 A guia de IA tem nome e avatar próprios em [`esther.tsx`](../src/components/esther.tsx): `ESTHER` (o nome) e `<EstherAvatar size={30} />`, uma coruja com uma pena, no mesmo estilo das ilustrações. Use o avatar em tudo o que for da Esther, nunca o ícone genérico de "IA".
+
+A Esther é a mascote do app e aparece sempre que a tela estaria vazia ou num momento marcante:
+
+- `<EstherMascot pose="…" />`: ela inteira, pousada num galho com aura, lua e estrelas. Poses: `acenando` (boas-vindas, dia livre, primeira meta), `escrevendo` (diário, módulos), `lendo` (resumos, estudos), `dormindo` (dia fechado, dia sem tarefas), `comemorando` (tudo feito), `perdida` (busca vazia, página que não existe, erro), `treinando` (fitness).
+- `<EstherSays pose="…">texto</EstherSays>`: a Esther com um balão de fala. `small` usa o avatar redondo, para avisos dentro de listas. Com as ilustrações desligadas em Ajustes, ela aparece como avatar, sem sumir.
+- Ela fala em primeira pessoa, com calor e sem cobrança ("Que tal me contar como foi o seu dia?").
 
 ## Texto
 

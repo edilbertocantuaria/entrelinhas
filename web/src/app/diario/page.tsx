@@ -1,11 +1,12 @@
 'use client'
 
-import { BookOpen, ChevronRight, Mail, PenLine, Pin, Search, Sparkles } from 'lucide-react'
+import { ChevronRight, Mail, PenLine, Pin, Search, Sparkles } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useMemo, useState } from 'react'
 import { EmptyState, GoalChip, MoodBadge, MoodPicker } from '@/components/common'
 import { Illustration, type IllustrationName } from '@/components/illustration'
+import { EstherSays } from '@/components/esther'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Segmented } from '@/components/ui/controls'
 import { Sheet } from '@/components/ui/sheet'
@@ -83,10 +84,9 @@ function Entries({ onEdit, today }: { onEdit: (date: string) => void; today: str
     return (
       <EmptyState
         className="flex-1 justify-center"
-        illustration="journal-empty"
-        icon={BookOpen}
+        esther="escrevendo"
         title="Seu diário está em branco"
-        description="Escreva como foi o dia, do seu jeito."
+        description="Que tal me contar como foi o seu dia? Pode ser uma linha só."
         action={<Button onClick={() => onEdit(today)}>Escrever agora</Button>}
       />
     )
@@ -112,7 +112,9 @@ function Entries({ onEdit, today }: { onEdit: (date: string) => void; today: str
       </div>
 
       {entries.length === 0 ? (
-        <p className="mt-8 text-center text-muted">Nenhuma entrada com esse termo.</p>
+        <EstherSays small pose="perdida" className="mt-6">
+          <p className="text-muted">Procurei, mas não achei nenhuma entrada com esse termo.</p>
+        </EstherSays>
       ) : (
         <ul className="mt-4 flex flex-col gap-3">
           {entries.map(entry => (
@@ -281,10 +283,9 @@ function Summaries({ today }: { today: string }) {
       {cards.length === 0 ? (
         <EmptyState
           className="flex-1 justify-center"
-          illustration="summary-ready"
-          icon={Mail}
+          esther="lendo"
           title="Nenhum resumo ainda"
-          description="O primeiro aparece quando o mês terminar."
+          description="Quando o mês terminar, eu leio tudo e escrevo o seu primeiro resumo."
         />
       ) : (
         <ul className="flex flex-col gap-3">

@@ -1,6 +1,6 @@
 'use client'
 
-import { BookOpen, Check, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Check, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useShell } from '@/components/app-shell'
@@ -74,8 +74,7 @@ export default function StudyPage() {
       {sessions.length === 0 ? (
         <EmptyState
           className="flex-1 justify-center"
-          illustration="study-module"
-          icon={BookOpen}
+          esther="lendo"
           title="Registre a sua primeira sessão"
           description="Anote o tempo, os acertos e o que você percebeu ao estudar."
           action={<Button onClick={() => setForm(true)}>Registrar estudo</Button>}

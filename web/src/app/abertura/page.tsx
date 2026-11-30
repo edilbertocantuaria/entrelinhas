@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react'
 import { TopBar, useShell } from '@/components/app-shell'
 import { GoalChip } from '@/components/common'
 import { Illustration } from '@/components/illustration'
+import { EstherSays } from '@/components/esther'
 import { Button } from '@/components/ui/button'
 import { longDay } from '@/shared/format'
 import { dailyLimit, suggestTasks, todayTasks } from '@/domain/goals'
@@ -108,7 +109,13 @@ export default function OpenDayPage() {
           <Illustration name="step-tasks" height={84} decorative />
         </div>
 
-        {groups.sections.length === 0 && <p className="card mt-5 p-4 text-muted">Nada esperando. O dia está livre.</p>}
+        {groups.sections.length === 0 && (
+          <div className="card mt-5 p-3">
+            <EstherSays small pose="acenando">
+              <p className="text-muted">Nada esperando. O dia está livre: escolha o que quiser ou só aproveite.</p>
+            </EstherSays>
+          </div>
+        )}
 
         {groups.sections.map(section => (
           <section key={section.title} className="mt-5">

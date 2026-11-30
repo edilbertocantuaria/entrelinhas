@@ -1,6 +1,6 @@
 'use client'
 
-import { Dumbbell, Plus, Scale, Trash2, X } from 'lucide-react'
+import { Plus, Scale, Trash2, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useShell } from '@/components/app-shell'
@@ -60,8 +60,7 @@ export default function FitnessPage() {
       {empty ? (
         <EmptyState
           className="flex-1 justify-center"
-          illustration="fitness-module"
-          icon={Dumbbell}
+          esther="treinando"
           title="Registre o seu primeiro treino"
           description="Musculação, caminhada, dança ou o que fizer sentido para você."
           action={<Button onClick={() => setForm('workout')}>Registrar treino</Button>}

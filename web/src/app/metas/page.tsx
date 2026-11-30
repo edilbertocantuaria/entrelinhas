@@ -1,7 +1,7 @@
 'use client'
 
-import { Eraser, Plus, Settings2, Target } from 'lucide-react'
-import { ESTHER, EstherAvatar } from '@/components/esther'
+import { Eraser, Plus, Settings2 } from 'lucide-react'
+import { ESTHER, EstherAvatar, EstherSays } from '@/components/esther'
 import Link from 'next/link'
 import { useState } from 'react'
 import { AreaChip, AreaIcon, EmptyState, PacePill } from '@/components/common'
@@ -125,10 +125,9 @@ export default function GoalsPage() {
       {goals.length === 0 ? (
         <EmptyState
           className="flex-1 justify-center"
-          illustration="goals-empty"
-          icon={Target}
+          esther="acenando"
           title="Comece pela sua primeira meta"
-          description="Defina o que importa neste ano e acompanhe o progresso."
+          description="Me conte o que importa neste ano, e eu te ajudo a montar e acompanhar."
           action={
             <div className="flex flex-col items-center gap-2">
               <Link href="/metas/ia" className={cn(buttonVariants(), 'pl-2')}>
@@ -144,7 +143,13 @@ export default function GoalsPage() {
       ) : (
         <>
           <div className="flex flex-col gap-6 px-5 pt-4 pb-6">
-            {groups.length === 0 && <p className="card p-4 text-muted">Nenhuma meta nesta área ainda.</p>}
+            {groups.length === 0 && (
+              <div className="card p-3">
+                <EstherSays small pose="acenando">
+                  <p className="text-muted">Nenhuma meta nesta área ainda. Quer criar uma comigo?</p>
+                </EstherSays>
+              </div>
+            )}
             {groups.map(({ area, goals: items }) => (
               <section key={area.id} aria-label={area.name}>
                 <div className="mb-2 flex items-center gap-2">

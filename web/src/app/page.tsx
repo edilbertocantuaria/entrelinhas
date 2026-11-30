@@ -26,6 +26,7 @@ import { LogSheet } from '@/components/log-sheet'
 import { RepeatPicker } from '@/components/repeat-picker'
 import { RuleSheet } from '@/components/rule-sheet'
 import { CopySheet, MoveSheet, type CopySource } from '@/components/task-sheet'
+import { EstherMascot, EstherSays } from '@/components/esther'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Chip, Field, ScrollRow } from '@/components/ui/controls'
 import { Sheet } from '@/components/ui/sheet'
@@ -286,12 +287,17 @@ function TodayContent({ today }: { today: string }) {
       {!opened && !closed && (
         <section className="card relative isolate mb-4 overflow-hidden p-4">
           <CornerBlob />
-          <h2 className="text-[15px] font-medium">Um novo dia</h2>
-          <p className="mt-0.5 text-[13px] text-muted">Escolha com calma o que entra hoje.</p>
-          <Link href="/abertura" className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'mt-3')}>
-            Abrir o dia
-            <ArrowRight size={16} strokeWidth={1.75} aria-hidden />
-          </Link>
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <h2 className="text-[15px] font-medium">Um novo dia</h2>
+              <p className="mt-0.5 text-[13px] text-muted">Escolha com calma o que entra hoje.</p>
+              <Link href="/abertura" className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'mt-3')}>
+                Abrir o dia
+                <ArrowRight size={16} strokeWidth={1.75} aria-hidden />
+              </Link>
+            </div>
+            <EstherMascot pose="acenando" size={80} />
+          </div>
         </section>
       )}
 
@@ -313,10 +319,9 @@ function TodayContent({ today }: { today: string }) {
         {list.length === 0 ? (
           <div className="card">
             <EmptyState
-              illustration="today-empty"
-              icon={Sun}
+              esther="acenando"
               title="Nada por aqui hoje"
-              description="Aproveite o dia ou adicione uma tarefa."
+              description="Aproveite o dia livre ou me diga o que quer fazer."
               action={<Button onClick={() => setAdding(true)}>Adicionar tarefa</Button>}
             />
           </div>
@@ -422,7 +427,7 @@ function TodayContent({ today }: { today: string }) {
           <div className="card flex items-center gap-3 p-4">
             <div className="flex-1">
               <p className="text-[15px] font-medium">Dia fechado</p>
-              <p className="text-[13px] text-muted">Bom descanso. Amanhã você começa do zero.</p>
+              <p className="text-[13px] text-muted">Bom descanso. Amanhã eu te espero com um dia novinho.</p>
             </div>
             <Button variant="ghost" size="sm" onClick={reopenDay}>
               Reabrir
@@ -624,7 +629,6 @@ function OtherDay({ date, today }: { date: string; today: string }) {
   const planned = future ? plannedOn(rules, goals, logs, tasks, date) : []
   const count = real.length + planned.length
   const full = count >= maxTasks
-  const showArt = useIllustrations('core')
 
   if (!future)
     return (
@@ -634,7 +638,11 @@ function OtherDay({ date, today }: { date: string; today: string }) {
             Como foi
           </h2>
           {real.length === 0 ? (
-            <p className="card p-4 text-[13px] text-muted">Nenhuma tarefa neste dia.</p>
+            <div className="card p-3">
+              <EstherSays small pose="dormindo">
+                <p className="text-muted">Nenhuma tarefa neste dia. Descanso também conta.</p>
+              </EstherSays>
+            </div>
           ) : (
             <ul className="card divide-y-[0.5px] divide-line">
               {real.map(task => (
@@ -709,10 +717,11 @@ function OtherDay({ date, today }: { date: string; today: string }) {
         </div>
 
         {count === 0 ? (
-          <div className="card flex flex-col items-center px-6 py-8 text-center">
-            {showArt && <Illustration name="today-empty" height={110} level="core" decorative />}
-            <p className="mt-3 text-[15px] font-medium">Nada planejado ainda</p>
-            <p className="mt-1 text-[13px] text-muted">Deixe o dia livre ou adiante uma tarefa.</p>
+          <div className="card flex flex-col items-center px-5 py-7">
+            <EstherSays pose="acenando" className="w-full max-w-sm">
+              <p className="font-medium">Nada planejado ainda</p>
+              <p className="text-muted">Deixe o dia livre ou adiante uma tarefa. Eu guardo o lugar.</p>
+            </EstherSays>
             <Button className="mt-4" onClick={() => setAdding(true)}>
               Adicionar tarefa
             </Button>
@@ -921,14 +930,12 @@ function ReadyBanner() {
 }
 
 function AllDone() {
-  const showArt = useIllustrations('core')
   return (
-    <div className="card fade-in mt-3 flex items-center gap-3 p-4">
-      {showArt && <Illustration name="all-done" height={72} level="core" decorative />}
-      <div>
-        <p className="text-[15px] font-medium">Tudo feito por hoje</p>
-        <p className="text-[13px] text-muted">O resto do dia é seu.</p>
-      </div>
+    <div className="card fade-in mt-3 px-4 pt-3 pb-1">
+      <EstherSays pose="comemorando" size={92}>
+        <p className="font-medium">Tudo feito por hoje!</p>
+        <p className="text-muted">Que orgulho. O resto do dia é seu.</p>
+      </EstherSays>
     </div>
   )
 }

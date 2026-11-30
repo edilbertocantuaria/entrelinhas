@@ -349,6 +349,14 @@
     transform-origin: center;
     animation: esther-gem 3.2s ease-in-out infinite;
   }
+  /* a Esther de corpo inteiro flutua de leve sobre o galho (unidades do viewBox 44 x 40) */
+  .esther-float {
+    animation: esther-float 3.6s ease-in-out infinite;
+  }
+  /* os "z" do sono sobem e somem */
+  .esther-zz {
+    animation: esther-zz 2.4s ease-in-out infinite;
+  }
   /* a arte entra subindo de leve ao aparecer na tela */
   .ill-enter {
     animation: ill-enter 0.6s ease-out both;
@@ -491,6 +499,28 @@
   }
   95% {
     transform: scaleY(0.1);
+  }
+}
+@keyframes esther-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-0.8px);
+  }
+}
+@keyframes esther-zz {
+  0% {
+    opacity: 0;
+    transform: translateY(1.5px);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-1.5px);
   }
 }
 @keyframes ill-enter {
